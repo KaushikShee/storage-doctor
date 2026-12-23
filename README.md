@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="DevStorage/Assets.xcassets/AppIcon.appiconset/icon-256.png" width="128" alt="Storage Doctor icon">
+  <img src="docs/app-icon.png" width="128" alt="Storage Doctor icon">
 </p>
 
 <h1 align="center">Storage Doctor</h1>
