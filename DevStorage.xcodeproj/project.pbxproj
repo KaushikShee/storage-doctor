@@ -1,0 +1,253 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D5000000000000000000000A /* DevStorageCore in Frameworks */ = {isa = PBXBuildFile; productRef = D5000000000000000000000B /* DevStorageCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		D50000000000000000000001 /* Storage Doctor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Storage Doctor.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		D50000000000000000000002 /* DevStorage */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DevStorage;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D50000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D5000000000000000000000A /* DevStorageCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D50000000000000000000004 = {
+			isa = PBXGroup;
+			children = (
+				D50000000000000000000002 /* DevStorage */,
+				D50000000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D50000000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D50000000000000000000001 /* Storage Doctor.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D50000000000000000000006 /* DevStorage */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D50000000000000000000010 /* Build configuration list for PBXNativeTarget "DevStorage" */;
+			buildPhases = (
+				D50000000000000000000007 /* Sources */,
+				D50000000000000000000003 /* Frameworks */,
+				D50000000000000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D50000000000000000000002 /* DevStorage */,
+			);
+			name = DevStorage;
+			packageProductDependencies = (
+				D5000000000000000000000B /* DevStorageCore */,
+			);
+			productName = DevStorage;
+			productReference = D50000000000000000000001 /* Storage Doctor.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D50000000000000000000009 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2700;
+			};
+			buildConfigurationList = D50000000000000000000011 /* Build configuration list for PBXProject "DevStorage" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = D50000000000000000000004;
+			packageReferences = (
+				D5000000000000000000000C /* XCLocalSwiftPackageReference "DevStorageCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D50000000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D50000000000000000000006 /* DevStorage */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D50000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D50000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		D50000000000000000000012 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		D50000000000000000000013 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		D50000000000000000000014 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "Storage Doctor measures projects and large files on your Desktop. It only moves what you confirm.";
+				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "Storage Doctor measures projects and large files in Documents. It only moves what you confirm.";
+				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "Storage Doctor lists large files in Downloads. It only moves what you confirm.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Storage Doctor measures the size of your photo library. It never opens your photos.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.devstorage.DevStorage;
+				PRODUCT_MODULE_NAME = DevStorage;
+				PRODUCT_NAME = "Storage Doctor";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		D50000000000000000000015 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "Storage Doctor measures projects and large files on your Desktop. It only moves what you confirm.";
+				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "Storage Doctor measures projects and large files in Documents. It only moves what you confirm.";
+				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "Storage Doctor lists large files in Downloads. It only moves what you confirm.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Storage Doctor measures the size of your photo library. It never opens your photos.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.devstorage.DevStorage;
+				PRODUCT_MODULE_NAME = DevStorage;
+				PRODUCT_NAME = "Storage Doctor";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D50000000000000000000010 /* Build configuration list for PBXNativeTarget "DevStorage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D50000000000000000000014 /* Debug */,
+				D50000000000000000000015 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D50000000000000000000011 /* Build configuration list for PBXProject "DevStorage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D50000000000000000000012 /* Debug */,
+				D50000000000000000000013 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		D5000000000000000000000C /* XCLocalSwiftPackageReference "DevStorageCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DevStorageCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D5000000000000000000000B /* DevStorageCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DevStorageCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D50000000000000000000009 /* Project object */;
+}
