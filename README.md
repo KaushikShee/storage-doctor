@@ -148,6 +148,6 @@ cd DevStorageCore && swift test
 |---|---|
 | `DevStorage/` | The SwiftUI app |
 | `DevStorageCore/` | Scanning, safety rules and cleanup, with tests |
-| `scripts/` | Builds the DMG |
+| `scripts/` | Builds the DMG and draws the app icon |
 
 The project was called DevStorage before, so that name is still used in the code.
