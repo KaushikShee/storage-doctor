@@ -108,10 +108,36 @@ final class Fixture {
 
         let items = try await fixture.scan([.projects, .packageCaches, .largeFiles]).items
         let files = items.filter { $0.section == .largeFiles }
-        #expect(Set(files.map(\.name)) == ["dump.sql", "model.gguf", "cut.mov", "1 smaller videos", "All.photoslibrary"])
+        #expect(Set(files.map(\.name)) == ["dump.sql", "model.gguf", "cut.mov", "1 smaller video", "All.photoslibrary"])
         #expect(files.first { $0.name == "model.gguf" }?.group == .appData)
         #expect(files.first { $0.name == "All.photoslibrary" }?.selectable == false)
         #expect(Set(items.map(\.id)).count == items.count)
+    }
+
+    @Test func smallPhotosLeadToTheirFolders() async throws {
+        for index in 0..<3 { try fixture.file("Pictures/Trip/IMG_\(index).jpg", bytes: 200_000 + index * 50_000) }
+        try fixture.file("Desktop/shot.png", bytes: 150_000)
+        try fixture.file("Desktop/icon.png", bytes: 5_000)
+        try fixture.file("Desktop/notes.txt", bytes: 300_000)
+        try fixture.file("Movies/clip.mp4", bytes: 400_000)
+        let items = try await fixture.scan([.largeFiles]).items
+        var photos = try #require(items.first { $0.group == .photos })
+        #expect(photos.name == "4 smaller photos" && MediaSummary.isSummary(photos) && !photos.selectable)
+        #expect(MediaSummary.folders(photos).map(\.name) == [fixture.home + "/Pictures/Trip", fixture.home + "/Desktop"])
+        #expect(MediaSummary.folders(photos).reduce(0) { $0 + $1.bytes } == photos.bytes)
+
+        let trip = MediaSummary.files(in: fixture.home + "/Pictures/Trip", for: photos, home: fixture.home, threshold: 1_000_000)
+        #expect(trip.map(\.name) == ["IMG_2.jpg", "IMG_1.jpg", "IMG_0.jpg"] && trip.allSatisfy(\.selectable))
+        #expect(MediaSummary.files(in: fixture.home + "/Desktop", for: photos, home: fixture.home, threshold: 1_000_000).map(\.name) == ["shot.png"])
+        let videos = try #require(items.first { $0.group == .videos })
+        #expect(MediaSummary.folders(videos).map(\.name) == [fixture.home + "/Movies"])
+
+        // Taking a file out and putting it back changes nothing in total.
+        let before = photos
+        MediaSummary.take(trip[0], outOf: &photos)
+        #expect(photos.bytes == before.bytes - trip[0].bytes && photos.name == "3 smaller photos")
+        MediaSummary.take(trip[0], outOf: &photos, back: true)
+        #expect(photos == before)
     }
 
     @Test func containersWaitForFullDiskAccess() async throws {

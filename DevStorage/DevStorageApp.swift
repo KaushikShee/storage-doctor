@@ -68,6 +68,7 @@ struct RootView: View {
         .sheet(isPresented: Binding(get: { model.toolPlan != nil }, set: { if !$0 { model.cancelRemoval() } })) {
             if let plan = model.toolPlan { RemovalSheet(plan: plan) }
         }
+        .sheet(item: $model.browsing) { SmallFilesSheet(summaryID: $0.id) }
         .alert("Not everything worked", isPresented: Binding(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
             Button("OK") {}
         } message: {

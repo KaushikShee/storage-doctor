@@ -66,6 +66,9 @@ final class AppModel {
     private(set) var emptied: Set<UUID> = []
     var problem: String?
 
+    /// The row of small photos or videos whose folders are open.
+    var browsing: StorageItem?
+
     /// Permanent removals waiting for a yes or no. Always confirmed apart from the Trash.
     var toolPlan: ToolPlan?
     private(set) var isRemoving = false
@@ -215,6 +218,35 @@ final class AppModel {
         if on { selection.formUnion(items.filter(canSelect).map(\.id)) } else { selection.subtract(items.map(\.id)) }
     }
 
+    /// The files behind a summary row, in one of its folders.
+    func smallFiles(in folder: String, of item: StorageItem) async -> [StorageItem] {
+        let home = home, threshold = Int64(largeFileThreshold)
+        return await Task.detached(priority: .userInitiated) { MediaSummary.files(in: folder, for: item, home: home, threshold: threshold) }.value
+    }
+
+    /// Gives one small file a row of its own while it is picked.
+    func setPicked(_ file: StorageItem, from summary: StorageItem, _ on: Bool) {
+        guard let index = items.firstIndex(where: { $0.id == summary.id }) else { return }
+        if on {
+            guard canSelect(file) else { return }
+            if !items.contains(where: { $0.id == file.id }) {
+                MediaSummary.take(file, outOf: &items[index])
+                items.append(file)
+            }
+            setSelected([file], true)
+        } else {
+            setSelected([file], false)
+            if let position = items.firstIndex(where: { $0.id == file.id }) {
+                MediaSummary.take(items[position], outOf: &items[index], back: true)
+                items.remove(at: position)
+            }
+        }
+        items.sort { $0.bytes > $1.bytes }
+    }
+
+    /// Opens a folder itself, rather than selecting it in its parent.
+    func openFolder(_ path: String) { NSWorkspace.shared.open(URL(fileURLWithPath: path, isDirectory: true)) }
+
     func protect(_ path: String) {
         guard !protectedFolders.contains(path) else { return }
         protectedFolders.append(path)
@@ -232,6 +264,7 @@ final class AppModel {
     func show(_ screen: Screen) {
         if screen == .review { reviewIDs = selection }
         inspectedID = nil
+        browsing = nil
         self.screen = screen
     }
 

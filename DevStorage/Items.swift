@@ -30,14 +30,14 @@ private struct ItemActions: ViewModifier {
             }
             .onTapGesture {
                 model.inspectedID = item.id
-                showsDetails = details
+                if MediaSummary.isSummary(item) { model.browsing = item } else { showsDetails = details }
             }
             .popover(isPresented: $showsDetails, arrowEdge: .leading) { ItemDetails(item: item) }
             .contextMenu { ItemMenu(item: item) }
             .accessibilityElement(children: .contain)
             .accessibilityAction(named: "Show details") {
                 model.inspectedID = item.id
-                showsDetails = details
+                if MediaSummary.isSummary(item) { model.browsing = item } else { showsDetails = details }
             }
     }
 }

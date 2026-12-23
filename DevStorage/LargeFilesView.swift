@@ -37,13 +37,27 @@ struct LargeFilesView: View {
                             .accessibilityHidden(true)
                         Text(item.name).font(.system(size: 15, weight: .bold)).lineLimit(1).truncationMode(.middle).help(item.name)
                             .frame(minWidth: 180, maxWidth: .infinity, alignment: .leading)
-                        PathText(path: ((item.path ?? "") as NSString).deletingLastPathComponent, color: Theme.ink, lines: 1)
-                            .frame(width: 150, alignment: .leading)
+                        Group {
+                            if let path = item.path {
+                                PathText(path: (path as NSString).deletingLastPathComponent, color: Theme.ink, lines: 1)
+                            } else {
+                                Text("In \(Format.count(MediaSummary.folders(item).count, "folder"))").fontWeight(.medium).opacity(MediaSummary.folders(item).isEmpty ? 0 : 1)
+                            }
+                        }
+                        .frame(width: 150, alignment: .leading)
                         Tube(fraction: Double(item.bytes) / largest, colors: item.group == .videos || item.group == .photos ? Theme.tube : Theme.greyTube)
                             .frame(minWidth: 90, maxWidth: 300)
                         Text(item.lastUsed == nil ? "" : Format.age(item.lastUsed)).fontWeight(.medium).frame(width: 100, alignment: .leading)
                         SizeText(bytes: item.bytes, size: 16).frame(width: 86, alignment: .trailing)
-                        PickSwitch(item: item)
+                        if MediaSummary.isSummary(item) {
+                            Button { model.browsing = item } label: { Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).frame(width: 14, height: 14) }
+                                .glassButton()
+                                .frame(width: 46)
+                                .help("See the folders and files")
+                                .accessibilityLabel("See the folders and files in \(item.name)")
+                        } else {
+                            PickSwitch(item: item)
+                        }
                     }
                     .padding(.horizontal, 12)
                     .frame(height: 46)
