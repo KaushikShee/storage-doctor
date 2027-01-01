@@ -113,12 +113,15 @@ public struct StorageItem: Identifiable, Codable, Hashable, Sendable {
     public var hidden: Bool
     /// False for summaries and for libraries that must never be picked apart.
     public var selectable: Bool
+    /// True when a leftover holds only generated files. Nil means it may hold someone's work, which is
+    /// also the answer for scans saved before this was recorded.
+    public var disposable: Bool?
 
     public init(
         id: String, name: String, path: String?, group: ItemGroup, safety: Safety,
         detail: String = "", consequence: String = "", bytes: Int64, sharedBytes: Int64 = 0,
         logicalBytes: Int64? = nil, lastUsed: Date? = nil, count: Int? = nil,
-        restoreCommand: String? = nil, parts: [ItemPart] = [], hidden: Bool, selectable: Bool = true
+        restoreCommand: String? = nil, parts: [ItemPart] = [], hidden: Bool, selectable: Bool = true, disposable: Bool? = nil
     ) {
         self.id = id
         self.name = name
@@ -136,6 +139,7 @@ public struct StorageItem: Identifiable, Codable, Hashable, Sendable {
         self.parts = parts
         self.hidden = hidden
         self.selectable = selectable
+        self.disposable = disposable
     }
 
     public var section: Section { group.section }
@@ -185,13 +189,14 @@ public struct ScanSnapshot: Codable, Sendable {
 }
 
 /// Suggestions are only ever suggestions: nothing is selected until the person asks for it.
+/// They never include saved work, or anything that would skip the Trash.
 public enum Suggestion {
     public static let staleAfter: TimeInterval = 90 * 24 * 3600
     static let groups: Set<ItemGroup> = [.nodeModules, .derivedData, .deviceSupport, .buildFolders]
 
     public static func includes(_ item: StorageItem, now: Date = .now) -> Bool {
         guard item.selectable else { return false }
-        if item.safety == .leftover { return true }
+        if item.safety == .leftover { return item.disposable == true }
         guard item.safety == .rebuilds, groups.contains(item.group), let used = item.lastUsed else { return false }
         return now.timeIntervalSince(used) > staleAfter
     }

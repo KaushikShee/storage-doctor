@@ -42,6 +42,7 @@ final class ScanContext: Sendable {
         var notes: [CoverageNote] = []
         var claimed: Set<String> = []
         var requestedNodeVersions: Set<String> = []
+        var lastWorked: [String: Date] = [:]
     }
     private let state = OSAllocatedUnfairLock(initialState: State())
 
@@ -67,6 +68,24 @@ final class ScanContext: Sendable {
     }
 
     func claim(_ paths: [String]) { state.withLock { $0.claimed.formUnion(paths) } }
+    /// Looks once at each project around these folders.
+    func checkActivity(around folders: [String]) async throws {
+        try await forEach(Set(folders.map(project)).sorted()) { root in
+            guard let date = try ProjectActivity.lastWorked(in: root, home: self.home) else { return }
+            self.state.withLock { $0.lastWorked[root] = date }
+        }
+    }
+
+    /// Nil when it can't be told. Then nothing in the project counts as old.
+    func lastWorked(around folder: String) -> Date? {
+        let root = project(folder)
+        return state.withLock { $0.lastWorked[root] }
+    }
+
+    private func project(_ folder: String) -> String {
+        ProjectActivity.root(of: folder, home: home, projectRoots: options.projectRoots)
+    }
+
     func requestNodeVersion(_ version: String) { state.withLock { _ = $0.requestedNodeVersions.insert(version) } }
 
     func note(_ path: String, _ reason: CoverageNote.Reason, _ message: String) {

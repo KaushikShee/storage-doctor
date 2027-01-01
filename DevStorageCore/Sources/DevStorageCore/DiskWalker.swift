@@ -46,6 +46,7 @@ enum DiskWalker {
         }
         var stat: Darwin.stat { raw.pointee.fts_statp.pointee }
         var allocated: Int64 { Int64(stat.st_blocks) * 512 }
+        var modified: Date { Date(timeIntervalSince1970: TimeInterval(stat.st_mtimespec.tv_sec)) }
 
         private static let nameOffset = MemoryLayout<FTSENT>.offset(of: \FTSENT.fts_name)!
         private static func name(_ entry: UnsafeMutablePointer<FTSENT>) -> String {
@@ -91,7 +92,7 @@ enum DiskWalker {
         if entry.isDenied { total.denied += 1; return 0 }
         let info = entry.stat
         let size = entry.allocated
-        let modified = Date(timeIntervalSince1970: TimeInterval(info.st_mtimespec.tv_sec))
+        let modified = entry.modified
         if total.newest.map({ modified > $0 }) ?? true { total.newest = modified }
         if !entry.isDirectory, info.st_nlink > 1, !links.claim(device: info.st_dev, inode: info.st_ino) {
             total.shared += size

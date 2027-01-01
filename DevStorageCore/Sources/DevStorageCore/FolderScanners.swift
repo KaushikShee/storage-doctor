@@ -46,15 +46,16 @@ struct LeftoverScanner {
     let context: ScanContext
 
     func scan() async throws {
-        var jobs: [(name: String, paths: [String])] = []
+        var jobs: [(name: String, paths: [String], isCache: Bool)] = []
         for app in Catalog.apps where !app.bundleIDs.contains(where: context.options.isAppInstalled) {
-            jobs.append((app.name + " data", app.folders.map { Catalog.expand($0, home: context.home) }))
+            jobs.append((app.name + " data", app.folders.map { Catalog.expand($0, home: context.home) }, false))
         }
         if !Catalog.androidStudioIDs.contains(where: context.options.isAppInstalled) {
             for base in ["/Library/Caches/Google", "/Library/Application Support/Google"] {
                 let root = context.home + base
                 for folder in FileFacts.children(root) where folder.hasPrefix("AndroidStudio") {
-                    jobs.append(("\(folder) \(base.contains("Caches") ? "cache" : "settings")", [root + "/" + folder]))
+                    let isCache = base.contains("Caches")
+                    jobs.append(("\(folder) \(isCache ? "cache" : "settings")", [root + "/" + folder], isCache))
                 }
             }
         }
@@ -63,9 +64,11 @@ struct LeftoverScanner {
             guard let first = paths.first, let size = try context.measure(paths), size.allocated > 1_000_000 else { return }
             context.claim(paths)
             context.add(StorageItem(
-                id: first, name: job.name, path: first, group: .leftovers, safety: .leftover, detail: "App uninstalled",
-                consequence: "Settings and saved work return only if you reinstall and sync",
-                bytes: size.allocated, sharedBytes: size.shared, logicalBytes: size.logical, lastUsed: size.newest, hidden: true
+                id: first, name: job.name, path: first, group: .leftovers, safety: .leftover,
+                detail: job.isCache ? "App uninstalled" : "May hold saved work",
+                consequence: job.isCache ? "Made again if you reinstall the app" : "May hold settings and work saved nowhere else",
+                bytes: size.allocated, sharedBytes: size.shared, logicalBytes: size.logical, lastUsed: size.newest, hidden: true,
+                disposable: job.isCache
             ))
         }
         try await scanNodeVersions()

@@ -52,6 +52,7 @@ public struct CleanupPolicy: Sendable {
         let path = item.path ?? ""
         switch item.group {
         case .nodeModules:
+            guard item.lastUsed != nil else { return "Storage Doctor can’t tell when you last worked on this project, so its packages stay" }
             return isStale(item.lastUsed) ? nil : "You worked on this project in the last 90 days, so its packages stay"
         case .packageCaches, .toolCaches:
             return commands[item.name].map { "Clear it with its own tool: \($0)" } ?? "Clear it with the tool that made it"
@@ -125,13 +126,16 @@ public struct CleanupPolicy: Sendable {
                 throw Refusal("It doesn’t look like device support files")
             }
             return ([path], nil, false)
-        case .buildFolders: return try buildFolder(path, parent: parent, name: name)
+        case .buildFolders:
+            // Offered because it looked old, so it still has to be. Something recent was picked on purpose.
+            if Self.isStale(item.lastUsed) { try checkActivity(around: parent) }
+            return try buildFolder(path, parent: parent, name: name)
         case .nodeModules:
             guard name == "node_modules", FileFacts.exists(parent + "/package.json") else { throw Refusal("The project files around it are gone") }
             guard ProjectScanner.lockfile(for: parent, stopAt: home) != nil else {
                 throw Refusal("No lockfile was found, so an install might not bring back the same packages")
             }
-            guard Self.isStale(ProjectScanner.lastChanged(parent)) else { throw Refusal("You worked on this project since the last scan") }
+            try checkActivity(around: parent)
             return ([path], nil, false)
         case .videos, .photos, .otherFiles:
             guard let info = FileFacts.info(path), info.st_mode & S_IFMT == S_IFREG, !FileFacts.isHidden(path, home: home) else {
@@ -141,6 +145,15 @@ public struct CleanupPolicy: Sendable {
             return ([path], nil, false)
         default: throw Refusal("Storage Doctor doesn’t move this kind of item")
         }
+    }
+
+    private func checkActivity(around folder: String) throws {
+        let root = ProjectActivity.root(of: folder, home: home, projectRoots: projectRoots)
+        let cutoff = Date.now.addingTimeInterval(-Suggestion.staleAfter)
+        guard let last = try ProjectActivity.lastWorked(in: root, home: home, cutoff: cutoff) else {
+            throw Refusal("Storage Doctor couldn’t check when you last worked on this project")
+        }
+        guard Self.isStale(last) else { throw Refusal("You worked on this project since the last scan") }
     }
 
     private static let sharedXcodeCaches = ["ModuleCache", "SDKStatCaches", "SDKExplicitPrecompiledModules", "SymbolCache", "CompilationCache"]

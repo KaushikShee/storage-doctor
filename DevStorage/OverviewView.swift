@@ -87,7 +87,7 @@ struct OverviewView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if !suggested.isEmpty {
                 PillButton(title: "Clear out \(Format.size(suggested.totalBytes))", size: 15, height: 44) { model.reviewSuggestions() }
-                    .help("Picks \(Format.count(suggested.count, "item")): leftovers, and what you haven’t touched in 90 days. Nothing moves until you confirm.")
+                    .help("Picks \(Format.count(suggested.count, "item")): build data of deleted projects, and what rebuilds itself in projects you haven’t touched for 90 days. Nothing moves until you confirm.")
             }
         }
         .frame(width: 390, alignment: .leading)

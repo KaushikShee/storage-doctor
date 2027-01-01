@@ -235,7 +235,10 @@ final class Fixture {
         #expect(!Suggestion.includes(item(.nodeModules, .rebuilds, days: nil)))
         #expect(!Suggestion.includes(item(.simulators, .yours, days: 900)))
         #expect(!Suggestion.includes(item(.otherFiles, .yours, days: 900)))
-        #expect(Suggestion.includes(item(.leftovers, .leftover, days: nil)))
+        var leftover = item(.leftovers, .leftover, days: 900)
+        #expect(!Suggestion.includes(leftover)) // may hold someone's work
+        leftover.disposable = true
+        #expect(Suggestion.includes(leftover))
     }
 
     @Test func simulatorsWithTheSameNameStayApart() throws {

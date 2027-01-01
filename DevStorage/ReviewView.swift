@@ -59,9 +59,9 @@ struct ReviewView: View {
             orb(0, of: 1).frame(minWidth: 260, maxWidth: 480)
             VStack(alignment: .leading, spacing: 18) {
                 if suggested.isEmpty {
-                    EmptyNotice(title: "Nothing stands out", text: "No leftovers, and nothing that rebuilds itself has been untouched for 90 days.")
+                    EmptyNotice(title: "Nothing stands out", text: "Nothing that rebuilds itself has been untouched for 90 days. Anything that may hold your work is left for you to pick.")
                 } else {
-                    EmptyNotice(title: "\(Format.count(suggested.count, "item")) worth a look", text: "Leftovers, and things that rebuild themselves and haven’t been touched in 90 days. You see the whole list before anything moves.")
+                    EmptyNotice(title: "\(Format.count(suggested.count, "item")) worth a look", text: "Build data of deleted projects, and things that rebuild themselves and haven’t been touched in 90 days. You see the whole list before anything moves.")
                     PillButton(title: "Pick \(Format.size(suggested.totalBytes)) for me", size: 18, height: 54, wide: true) { model.reviewSuggestions() }
                 }
             }

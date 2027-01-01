@@ -102,6 +102,7 @@ struct XcodeScanner {
         if FileFacts.isGone(workspace) {
             item.group = .leftovers
             item.safety = .leftover
+            item.disposable = true
             item.name += " build data"
             item.detail = "Project folder gone"
             item.consequence = "Was built from \(context.display(workspace))"

@@ -292,6 +292,7 @@ import Testing
             try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: path)
         }
         try fixture.file("Developer/\(name)/node_modules/a/i.js", bytes: 40_000)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: home + "/Developer/\(name)/node_modules")
         var item = item("Developer/\(name)/node_modules", .nodeModules)
         item.lastUsed = date
         return item

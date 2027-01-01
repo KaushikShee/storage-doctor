@@ -106,12 +106,12 @@ macOS asks before Storage Doctor may look in your Desktop, Documents and Downloa
 
 ## How cleanup stays safe
 
-- **A scan only reads.** Nothing is picked for you unless you ask.
+- **A scan only reads.** Nothing is picked for you unless you ask, and then only what goes to the Trash. Data that may hold your work, such as what a deleted app left behind, is never picked for you.
 - **You confirm an exact list** of paths and sizes. The list expires after 10 minutes.
 - **Files go to the Trash**, and **Put back** returns them. The app never empties the Trash and never falls back to deleting.
 - **Each item is checked again right before it moves.** It is skipped if it changed, is open in another app, is protected, or holds files that Git tracks.
 - **Finished work stays.** APKs, IPAs, archives, signing files, build products and logs are kept.
-- **`node_modules` only moves when it is old:** untouched for 90 days, with a lockfile to install from again.
+- **`node_modules` only moves when the whole project is old:** no file edited, nothing built or installed, and no Git work for 90 days, with a lockfile to install from again. Python environments and CocoaPods are only suggested under the same rule.
 
 > [!WARNING]
 > Simulators, simulator runtimes and the npm, uv, pip and CocoaPods caches are removed by their own tools. That skips the Trash and **can't be undone**. A deleted simulator loses its apps and data. These always get their own confirmation.

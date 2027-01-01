@@ -9,6 +9,14 @@ struct ProjectScanner {
         case build(path: String, label: String, safety: Safety, consequence: String)
         case export(String)
         case nodeVersion(String)
+
+        /// The folder this was generated in. Its age depends on the project there.
+        var project: String? {
+            switch self {
+            case .nodeModules(let path), .build(let path, _, _, _): (path as NSString).deletingLastPathComponent
+            case .export, .nodeVersion: nil
+            }
+        }
     }
 
     static let exportExtensions: Set<String> = ["ipa", "xcarchive", "xcresult", "dSYM"]
@@ -22,6 +30,7 @@ struct ProjectScanner {
         let roots = FileFacts.outermost(context.options.projectRoots)
         var findings: [Finding] = []
         for root in roots { findings += try find(in: root) }
+        try await context.checkActivity(around: findings.compactMap(\.project))
         try await context.forEach(findings) { try self.measure($0) }
     }
 
@@ -75,7 +84,9 @@ struct ProjectScanner {
                 id: path, name: Self.projectName(project) + "/" + (path as NSString).lastPathComponent, path: path,
                 group: .buildFolders, safety: safety, detail: label, consequence: consequence,
                 bytes: size.allocated, sharedBytes: size.shared, logicalBytes: size.logical,
-                lastUsed: size.newest, count: size.files, hidden: context.isHidden(path)
+                // An environment can be in daily use without ever changing, so the project decides too.
+                lastUsed: context.lastWorked(around: project).map { max($0, size.newest ?? $0) },
+                count: size.files, hidden: context.isHidden(path)
             ))
         case .export(let path):
             context.add(try XcodeScanner(context: context).export(path))
@@ -93,7 +104,7 @@ struct ProjectScanner {
             id: path, name: Self.projectName(project), path: path, group: .nodeModules, safety: .rebuilds,
             detail: manager?.name ?? "Unknown", consequence: "Run your install command in the project",
             bytes: result.total.allocated, sharedBytes: result.total.shared, logicalBytes: result.total.logical,
-            lastUsed: Self.lastChanged(project), count: result.packages, restoreCommand: manager?.install,
+            lastUsed: context.lastWorked(around: project), count: result.packages, restoreCommand: manager?.install,
             parts: Array(result.parts.prefix(12)), hidden: context.isHidden(path)
         )
     }
@@ -131,12 +142,5 @@ struct ProjectScanner {
             folder = (folder as NSString).deletingLastPathComponent
         }
         return nil
-    }
-
-    /// Latest change to the project itself, ignoring what installs and Finder touch.
-    static func lastChanged(_ project: String) -> Date? {
-        let ignored: Set<String> = ["node_modules", ".DS_Store", ".git"]
-        let entries = FileFacts.children(project).filter { !ignored.contains($0) } + [".git/index", ".git/HEAD"]
-        return entries.compactMap { FileFacts.modified(project + "/" + $0) }.max()
     }
 }
